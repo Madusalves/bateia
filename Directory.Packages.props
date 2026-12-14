@@ -7,10 +7,13 @@
 
   <ItemGroup>
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+    <!-- Pinned on purpose (daily releases); see docs/adr/0001. Update deliberately, with the contract tests passing. -->
+    <PackageVersion Include="Unimake.DFe" Version="20261212.1044.38" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 

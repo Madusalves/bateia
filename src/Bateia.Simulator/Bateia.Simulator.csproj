@@ -1,3 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <ItemGroup>
+    <!-- Reuses the domain value objects (CNPJ, access key, NSU) to generate consistent fictitious data. -->
+    <ProjectReference Include="..\Bateia.Core\Bateia.Core.csproj" />
+  </ItemGroup>
+
 </Project>

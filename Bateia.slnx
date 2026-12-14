@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Bateia.Core.Tests/Bateia.Core.Tests.csproj" />
+    <Project Path="tests/Bateia.Simulator.Tests/Bateia.Simulator.Tests.csproj" />
   </Folder>
 </Solution>

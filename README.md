@@ -64,7 +64,7 @@ flowchart LR
 
 - [x] Estrutura da solution, padrões de build e análise de código
 - [x] Domínio: CNPJ (numérico e alfanumérico), chave de acesso, NSU, cursor de distribuição e política de pausas, com testes
-- [ ] Simulador do `NFeDistribuicaoDFe`
+- [x] Simulador do `NFeDistribuicaoDFe` (regras da NT 2014.002 v1.40, SOAP 1.1 e 1.2, compatível com a Unimake.DFe)
 - [ ] Coletor de NF-e com persistência em SQLite
 - [ ] Parse dos XMLs, deduplicação pela chave de acesso e exportação CSV
 - [ ] NFS-e pelo ADN, Ciência da Operação e alertas
@@ -83,6 +83,14 @@ dotnet format Bateia.slnx --verify-no-changes
 
 Para reproduzir localmente o build do CI, em que avisos viram erros, defina `CI=true` antes do `dotnet build`.
 
+### Simulador do fisco
+
+```bash
+dotnet run --project src/Bateia.Simulator
+```
+
+Atende em `http://localhost:5044/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx`, o mesmo caminho do serviço real. Cada CNPJ consultado recebe 120 documentos **fictícios** (resumos de NF-e e de eventos), gerados sempre iguais para a mesma semente. O simulador aplica as regras da NT 2014.002: lotes de até 50 documentos, espera de 1 hora após alcançar o `maxNSU`, bloqueio por consulta fora de sequência (656) e limite de consultas pontuais. Os parâmetros ficam na seção `Simulator` do `appsettings.json`. Não simula a validação do certificado nem consultas por CPF.
+
 O `docker compose` com coletor, simulador, Calculadora e API ainda será adicionado.
 
 ## Estrutura
@@ -95,6 +103,7 @@ src/
   Bateia.Simulator/   simulador do fisco com dados fictícios
 tests/
   Bateia.Core.Tests/
+  Bateia.Simulator.Tests/
 docs/adr/             decisões de arquitetura
 ```
 
@@ -171,7 +180,7 @@ See the diagram above.
 
 - [x] Solution structure, build standards and code analysis
 - [x] Domain: CNPJ (numeric and alphanumeric), access key, NSU, distribution cursor and pause policy, with tests
-- [ ] `NFeDistribuicaoDFe` simulator
+- [x] `NFeDistribuicaoDFe` simulator (NT 2014.002 v1.40 rules, SOAP 1.1 and 1.2, compatible with Unimake.DFe)
 - [ ] NF-e collector with SQLite persistence
 - [ ] XML parsing, deduplication by access key and CSV export
 - [ ] NFS-e through the ADN, "Ciência da Operação" event and alerts
@@ -189,6 +198,8 @@ dotnet format Bateia.slnx --verify-no-changes
 ```
 
 Set `CI=true` before `dotnet build` to reproduce the CI build locally, where warnings are errors.
+
+To run the tax authority simulator: `dotnet run --project src/Bateia.Simulator`. It listens on `http://localhost:5044/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx` (same path as the real service) and gives each queried CNPJ 120 **fictitious** documents, enforcing the NT 2014.002 rules (batches of 50, 1-hour wait, out-of-sequence block, point-query limit). Settings live in the `Simulator` section of `appsettings.json`.
 
 A `docker compose` setup with the collector, simulator, calculator and API is coming.
 
