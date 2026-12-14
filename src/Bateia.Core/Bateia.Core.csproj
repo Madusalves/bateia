@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain only: no package references here, so the core stays independent of infrastructure. -->
+
+</Project>

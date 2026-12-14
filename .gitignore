@@ -1,0 +1,40 @@
+# --- Secrets: digital certificates, passwords, env files (never commit) ---
+*.pfx
+*.p12
+.env*
+!.env.example
+secrets/
+
+# --- Local data: SQLite databases and captured XMLs (may contain real fiscal data / LGPD) ---
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# --- .NET build output ---
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+TestResults/
+*.trx
+coverage*.xml
+coverage*.json
+
+# --- IDEs ---
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+*.swp
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Claude Code personal settings ---
+.claude/settings.local.json

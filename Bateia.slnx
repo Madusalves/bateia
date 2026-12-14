@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bateia.Core/Bateia.Core.csproj" />
+    <Project Path="src/Bateia.Infra/Bateia.Infra.csproj" />
+    <Project Path="src/Bateia.Simulator/Bateia.Simulator.csproj" />
+    <Project Path="src/Bateia.Worker/Bateia.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bateia.Core.Tests/Bateia.Core.Tests.csproj" />
+  </Folder>
+</Solution>

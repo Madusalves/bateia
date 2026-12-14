@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bateia.Core\Bateia.Core.csproj" />
+  </ItemGroup>
+
+</Project>
