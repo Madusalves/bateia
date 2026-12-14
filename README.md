@@ -95,6 +95,7 @@ src/
   Bateia.Simulator/   simulador do fisco com dados fictícios
 tests/
   Bateia.Core.Tests/
+docs/adr/             decisões de arquitetura
 ```
 
 ## Stack
