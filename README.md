@@ -124,6 +124,10 @@ Projeto escrito exclusivamente a partir de documentação pública:
 
 Commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/). Antes de abrir um pull request, rode build, testes e `dotnet format --verify-no-changes`. Nunca inclua certificados, senhas ou XMLs reais.
 
+## Licença
+
+[MIT](LICENSE). O software é fornecido "no estado em que se encontra", sem garantias; isso inclui os resultados da auditoria tributária.
+
 ---
 
 ## English
@@ -200,3 +204,7 @@ A `docker compose` setup with the collector, simulator, calculator and API is co
 ### Contributing
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Run build, tests and `dotnet format --verify-no-changes` before opening a pull request. Never include certificates, passwords or real XMLs.
+
+### License
+
+[MIT](LICENSE). The software is provided "as is", without warranty of any kind; this includes the tax audit results.
