@@ -44,7 +44,7 @@ src/
 tests/
   Bateia.Core.Tests/
   Bateia.Simulator.Tests/     regras da NT no simulador + contrato com a Unimake.DFe
-  Bateia.Integration.Tests/   (planejado)
+  Bateia.Integration.Tests/   persistência em SQLite real, adaptador da Unimake contra o simulador e coletor com cliente roteirizado
   fixtures/                   (planejado) XMLs fictícios (resNFe, procNFe, eventos, NFS-e)
 docs/adr/             decisões de arquitetura
 docker-compose.yml    (planejado)
@@ -71,11 +71,14 @@ Projetos novos só entram na solution quando tiverem código.
 ## Regras do coletor
 
 - **Um cursor por (CNPJ, fonte)**, persistido. A fonte é `NFe-AN`, `CTe-AN` ou `NFSe-ADN`.
-- **Gravar o XML bruto e avançar o NSU na mesma transação.** Se cair no meio, a próxima execução repete sem perder nem duplicar.
+- **Gravar o XML bruto e avançar o NSU na mesma transação.** Se cair entre a resposta do fisco e o commit, o intervalo perdido vira uma lacuna registrada (`DistributionCursor.Gaps`), nunca uma perda silenciosa (ADR 0002).
 - **Processamento separado da captura**: o parse do XML → campos roda depois, em outra fila/job. A captura só baixa e guarda.
 - **Idempotência**: a chave de acesso (ou o identificador do evento) é única; reprocessar o mesmo documento não duplica nada.
 - **Consumo indevido**: quando o fisco disser que não há documentos novos (ultNSU == maxNSU) ou devolver o código de consumo indevido, pausar aquele cursor por pelo menos 1 hora. O mínimo é imposto em `CursorPolicy`; nenhuma configuração pode reduzi-lo. Nunca tentar de novo em loop.
 - **Sequência obrigatória** (NT 2014.002 v1.40, item 3.11.4.1): cada `distNSU` deve usar o `ultNSU` da resposta anterior. Repetir um NSU antigo (por exemplo, depois de uma queda antes do commit) é "fora de sequência": 656 e bloqueio de 1h. A rejeição 656 traz o último `ultNSU`; lacunas são fechadas com `consNSU`.
+- **Lacunas**: fechadas com `consNSU` a cada 200s (`CursorPolicy.PointQueryInterval`, fixo). Acima de `NsuGap.AutomaticLimit` (500), só com `FetchLargeGaps` na empresa.
+- **Resposta recebida é resposta gravada**: depois que a consulta foi enviada, nem ela nem a gravação são canceladas no desligamento. Se a gravação falhar, o cursor fica retido em memória por 1 hora.
+- **Um banco por ambiente** (simulador, homologação, produção): os NSUs não têm relação entre si.
 - **Bloqueio**: qualquer consulta durante o bloqueio reinicia a contagem de 1h. `consNSU` e `consChNFe` somam no máximo 20 consultas por hora por CNPJ.
 - **Códigos do fisco** (cStat 137, 138, 656...) são traduzidos para `DistributionStatus` no cliente da Infra; o domínio não lida com códigos brutos.
 - **Prazo de 90 dias**: na NF-e, o documento só fica disponível por cerca de 90 dias no Ambiente Nacional. Alertar quando um cursor ficar parado.
@@ -97,6 +100,8 @@ dotnet build Bateia.slnx
 dotnet test --solution Bateia.slnx
 dotnet format Bateia.slnx --verify-no-changes
 dotnet run --project src/Bateia.Simulator   # simulador em http://localhost:5044
+dotnet run --project src/Bateia.Worker      # coletor; em Development, aponta para o simulador
+dotnet ef migrations add <Nome> --project src/Bateia.Infra --output-dir Persistence/Migrations
 docker compose up --build        # (planejado) coletor + simulador + calculadora + API
 ```
 

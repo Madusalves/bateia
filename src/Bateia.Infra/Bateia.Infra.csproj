@@ -1,7 +1,14 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\Bateia.Core\Bateia.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only for "dotnet ef migrations"; not published nor passed on to other projects. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Unimake.DFe" />
   </ItemGroup>
 
 </Project>

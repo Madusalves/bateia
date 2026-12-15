@@ -11,6 +11,14 @@ public interface IDfeDistributionClient
     DocumentSource Source { get; }
 
     /// <summary>Asks for the documents after <paramref name="lastNsu"/>. One call, no retries: pacing is the caller's job.</summary>
-    /// <exception cref="Exception">Network or timeout failures surface as exceptions; rejections come back as a result.</exception>
+    /// <param name="cancellationToken">
+    /// Only prevents the call from starting. Once the request is sent the answer must be awaited, because the authority
+    /// already counts those documents as delivered.
+    /// </param>
+    /// <exception cref="DistributionException">There was no usable answer. Rejections come back as a result.</exception>
     Task<DistributionResult> FetchAfterAsync(Cnpj cnpj, Nsu lastNsu, CancellationToken cancellationToken);
+
+    /// <summary>Asks for the single document with this NSU (consNSU), to close a gap. Same rules as <see cref="FetchAfterAsync"/>.</summary>
+    /// <exception cref="DistributionException">There was no usable answer. Rejections come back as a result.</exception>
+    Task<DistributionResult> FetchOneAsync(Cnpj cnpj, Nsu nsu, CancellationToken cancellationToken);
 }

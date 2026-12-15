@@ -1,6 +1,7 @@
-var builder = Host.CreateApplicationBuilder(args);
+using System.Diagnostics;
+using Bateia.Worker;
 
-// The NSU collector (BackgroundService) is registered here in step 6.
+// Unimake.DFe writes every request, with the full CNPJ, to System.Diagnostics.Trace (ADR 0001).
+Trace.Listeners.Clear();
 
-var host = builder.Build();
-await host.RunAsync();
+await CollectorApp.CreateBuilder(args).Build().RunAsync();

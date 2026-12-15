@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
     <!-- Pinned on purpose (daily releases); see docs/adr/0001. Update deliberately, with the contract tests passing. -->
     <PackageVersion Include="Unimake.DFe" Version="20261212.1044.38" />

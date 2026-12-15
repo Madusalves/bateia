@@ -23,4 +23,13 @@ public static class DocumentSourceExtensions
         DocumentSource.NFSeNational => "NFSe-ADN",
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, "Unknown document source."),
     };
+
+    /// <summary>Inverse of <see cref="ToCode"/>.</summary>
+    public static DocumentSource FromCode(string code) => code switch
+    {
+        "NFe-AN" => DocumentSource.NFeNational,
+        "CTe-AN" => DocumentSource.CTeNational,
+        "NFSe-ADN" => DocumentSource.NFSeNational,
+        _ => throw new FormatException($"Unknown document source code: '{code}'."),
+    };
 }

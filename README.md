@@ -5,7 +5,7 @@
 Captura, organização e auditoria de documentos fiscais eletrônicos, direto do fisco, rodando na sua própria máquina.
 
 > [!WARNING]
-> **Em desenvolvimento.** Ainda não captura notas reais. Veja o [status](#status).
+> **Em desenvolvimento.** O coletor foi testado só contra o simulador, ainda não contra o ambiente real do fisco. Veja o [status](#status).
 <!-- separate alerts -->
 > [!IMPORTANT]
 > **Não é consultoria tributária.** O bateia aponta divergências e inconsistências; a interpretação e a decisão são sempre do contador responsável.
@@ -54,7 +54,7 @@ flowchart LR
 ```
 
 - **Captura incremental por NSU.** Cada documento de interesse de um CNPJ recebe um número sequencial (NSU). O coletor guarda, para cada par (CNPJ, fonte), o último NSU recebido e pede apenas os seguintes.
-- **Sem perda e sem duplicidade.** O XML bruto e o avanço do NSU são gravados na mesma transação. Se o processo cair no meio, a próxima execução repete a consulta a partir do NSU anterior.
+- **Sem perda e sem duplicidade.** O XML bruto e o avanço do NSU são gravados na mesma transação. Se o processo cair entre a resposta do fisco e a gravação, o intervalo perdido é registrado como lacuna, para ser buscado documento a documento ([ADR 0002](docs/adr/0002-persistencia-da-captura.md)).
 - **Captura separada do processamento.** O coletor só baixa e guarda; o parse dos XMLs roda depois, de forma independente.
 - **Uso responsável do serviço do fisco.** Quando não há documentos novos ou o fisco sinaliza consumo indevido, o cursor pausa por **no mínimo 1 hora**. Esse mínimo é imposto no domínio e não pode ser reduzido por configuração.
 - **Logs sem dados sensíveis.** O CNPJ aparece mascarado (`11.***.***/0001-**`) e nenhum conteúdo de XML é registrado.
@@ -65,7 +65,9 @@ flowchart LR
 - [x] Estrutura da solution, padrões de build e análise de código
 - [x] Domínio: CNPJ (numérico e alfanumérico), chave de acesso, NSU, cursor de distribuição e política de pausas, com testes
 - [x] Simulador do `NFeDistribuicaoDFe` (regras da NT 2014.002 v1.40, SOAP 1.1 e 1.2, compatível com a Unimake.DFe)
-- [ ] Coletor de NF-e com persistência em SQLite
+- [x] Persistência em SQLite: XML bruto, cursor e lacunas de NSU gravados na mesma transação
+- [x] Coletor de NF-e: captura por NSU, pausas obrigatórias e recuperação de lacunas
+- [ ] Testes do coletor de ponta a ponta, incluindo queda do processo, e validação no ambiente do fisco
 - [ ] Parse dos XMLs, deduplicação pela chave de acesso e exportação CSV
 - [ ] NFS-e pelo ADN, Ciência da Operação e alertas
 - [ ] `docker compose` completo e CI
@@ -91,6 +93,32 @@ dotnet run --project src/Bateia.Simulator
 
 Atende em `http://localhost:5044/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx`, o mesmo caminho do serviço real. Cada CNPJ consultado recebe 120 documentos **fictícios** (resumos de NF-e e de eventos), gerados sempre iguais para a mesma semente. O simulador aplica as regras da NT 2014.002: lotes de até 50 documentos, espera de 1 hora após alcançar o `maxNSU`, bloqueio por consulta fora de sequência (656) e limite de consultas pontuais. Os parâmetros ficam na seção `Simulator` do `appsettings.json`. Não simula a validação do certificado nem consultas por CPF.
 
+### Coletor
+
+Com o simulador rodando, em outro terminal:
+
+```bash
+dotnet run --project src/Bateia.Worker
+```
+
+No ambiente `Development`, o coletor já aponta para o simulador, com um CNPJ fictício e sem certificado. Ele baixa os 120 documentos, espera 1 hora e volta a consultar. O banco fica em `src/Bateia.Worker/data/bateia-simulator.db`.
+
+Para consultar o fisco, rode com `dotnet run --project src/Bateia.Worker --no-launch-profile` (sem o perfil, o ambiente deixa de ser `Development`) e configure por variáveis de ambiente:
+
+| Variável | Conteúdo |
+| --- | --- |
+| `NFeDistribution__Environment` | `Homologation` (padrão) ou `Production` |
+| `Collector__DataDirectory` | pasta dos bancos SQLite |
+| `Collector__Companies__0__Establishments__0__Cnpj` | CNPJ da matriz ou filial; repita com `__1__`, `__2__`... para as demais |
+| `Collector__Companies__0__Establishments__0__State` | UF do estabelecimento, por exemplo `SP` |
+| `Collector__Companies__0__CertificatePath` | caminho do certificado A1 (`.pfx`) |
+| `Collector__Companies__0__CertificatePassword` | senha do certificado; nunca no `appsettings.json` |
+| `Collector__Companies__0__FetchLargeGaps` | `true` para confirmar a busca de lacunas com mais de 500 documentos |
+
+Cada empresa (raiz de CNPJ) tem um certificado, que vale para todos os seus estabelecimentos.
+
+> [!CAUTION]
+> Se outro sistema já consulta o mesmo CNPJ, os dois disputam a mesma sequência de NSU e podem causar o bloqueio um do outro por 1 hora. É uma regra do fisco (NT 2014.002, item 3.11.4.1).
 O `docker compose` com coletor, simulador, Calculadora e API ainda será adicionado.
 
 ## Estrutura
@@ -103,6 +131,7 @@ src/
   Bateia.Simulator/   simulador do fisco com dados fictícios
 tests/
   Bateia.Core.Tests/
+  Bateia.Integration.Tests/
   Bateia.Simulator.Tests/
 docs/adr/             decisões de arquitetura
 ```
@@ -145,7 +174,7 @@ Commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.
 Capture, organize and audit Brazilian electronic tax documents straight from the tax authority, running on your own machine.
 
 > [!WARNING]
-> **Work in progress.** It does not capture real documents yet. See the [status](#project-status).
+> **Work in progress.** The collector has only been tested against the simulator, not yet against the real tax authority service. See the [status](#project-status).
 <!-- separate alerts -->
 > [!IMPORTANT]
 > **This is not tax advice.** bateia points out divergences and inconsistencies; interpretation and decisions always belong to the responsible accountant.
@@ -170,7 +199,7 @@ Capture, organize and audit Brazilian electronic tax documents straight from the
 See the diagram above.
 
 - **Incremental capture by NSU.** Every document of interest to a CNPJ gets a sequential number (NSU). For each (CNPJ, source) pair, the collector stores the last NSU received and asks only for the following ones.
-- **No loss, no duplicates.** The raw XML and the NSU advance are saved in the same transaction. If the process dies midway, the next run repeats the query from the previous NSU.
+- **No loss, no duplicates.** The raw XML and the NSU advance are saved in the same transaction. If the process dies between the authority's answer and the commit, the missed range is recorded as a gap, to be fetched document by document ([ADR 0002](docs/adr/0002-persistencia-da-captura.md), in Portuguese).
 - **Capture is separate from processing.** The collector only downloads and stores; XML parsing runs later, independently.
 - **Responsible use of the tax authority's service.** When there are no new documents, or the authority flags excessive querying, the cursor pauses for **at least 1 hour**. The minimum is enforced in the domain and cannot be lowered by configuration.
 - **No sensitive data in logs.** CNPJs are masked (`11.***.***/0001-**`) and no XML content is logged.
@@ -181,7 +210,9 @@ See the diagram above.
 - [x] Solution structure, build standards and code analysis
 - [x] Domain: CNPJ (numeric and alphanumeric), access key, NSU, distribution cursor and pause policy, with tests
 - [x] `NFeDistribuicaoDFe` simulator (NT 2014.002 v1.40 rules, SOAP 1.1 and 1.2, compatible with Unimake.DFe)
-- [ ] NF-e collector with SQLite persistence
+- [x] SQLite persistence: raw XML, cursor and NSU gaps saved in the same transaction
+- [x] NF-e collector: capture by NSU, mandatory pauses and gap recovery
+- [ ] End-to-end collector tests, including process crashes, and validation against the real service
 - [ ] XML parsing, deduplication by access key and CSV export
 - [ ] NFS-e through the ADN, "Ciência da Operação" event and alerts
 - [ ] Full `docker compose` and CI
@@ -201,6 +232,10 @@ Set `CI=true` before `dotnet build` to reproduce the CI build locally, where war
 
 To run the tax authority simulator: `dotnet run --project src/Bateia.Simulator`. It listens on `http://localhost:5044/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx` (same path as the real service) and gives each queried CNPJ 120 **fictitious** documents, enforcing the NT 2014.002 rules (batches of 50, 1-hour wait, out-of-sequence block, point-query limit). Settings live in the `Simulator` section of `appsettings.json`.
 
+To run the collector against the simulator, in another terminal: `dotnet run --project src/Bateia.Worker`. In `Development` it already points to the simulator, with a fictitious CNPJ and no certificate. To query the tax authority, add `--no-launch-profile` (which leaves `Development`) and set the environment variables listed in [Coletor](#coletor): company CNPJs and states, certificate path and password, and the environment (`Homologation` by default).
+
+> [!CAUTION]
+> If another system already queries the same CNPJ, both compete for the same NSU sequence and may get each other blocked for 1 hour. This is the tax authority's rule (NT 2014.002, item 3.11.4.1).
 A `docker compose` setup with the collector, simulator, calculator and API is coming.
 
 ### Tech stack

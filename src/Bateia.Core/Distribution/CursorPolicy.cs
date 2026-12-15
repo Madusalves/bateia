@@ -11,6 +11,12 @@ public sealed record CursorPolicy
 {
     public static readonly TimeSpan MinimumAuthorityPause = TimeSpan.FromHours(1);
 
+    /// <summary>
+    /// Time between two point queries (consNSU) of a CNPJ: at most 18 per hour. The authority allows 20, shared with
+    /// the queries by access key, and blocks the CNPJ above that. Fixed for the same reason as the minimum pause.
+    /// </summary>
+    public static readonly TimeSpan PointQueryInterval = TimeSpan.FromSeconds(200);
+
     public static CursorPolicy Default { get; } = new(
         caughtUpPause: TimeSpan.FromHours(1),
         consumptionBlockedPause: TimeSpan.FromHours(1),

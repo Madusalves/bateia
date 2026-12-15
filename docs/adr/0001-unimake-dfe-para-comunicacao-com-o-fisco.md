@@ -84,6 +84,7 @@ A resposta `retDistDFeInt` dentro de `nfeDistDFeInteresseResponse/nfeDistDFeInte
 5. **XML da requisição enviado ao `Trace`.** A biblioteca chama `Trace.WriteLine` com o XML enviado (contém o CNPJ). Não registrar listeners de `System.Diagnostics.Trace` em produção.
 6. **Versões diárias.** A versão fica fixada em `Directory.Packages.props` e só é atualizada de forma deliberada, com os testes de integração passando.
 7. **Cadeia ICP-Brasil no container.** O transporte REST valida o certificado do servidor com o repositório do sistema. Se o ADN usar certificado emitido pela ICP-Brasil, a imagem Docker precisará incluir essa cadeia. Verificar ao implementar a NFS-e.
+8. **`cUFAutor` obrigatório.** A NT 2014.002 o lista como opcional (0-1), mas o schema 1.35, validado pela biblioteca antes do envio, o exige. A UF de cada CNPJ faz parte da configuração do coletor.
 
 ## Alternativas consideradas
 
